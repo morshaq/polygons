@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta property="og:title" content="🔺 מסע המצולעים 🟦">
+<meta property="og:description" content="משחק צורות לכיתה א׳ – לחצי ושחקי!">
+<title>מסע המצולעים 🔺🟦</title>
+<style>
+:root{
+  --bg1:#FFF6E5; --bg2:#E3F6FF; --ink:#2D3047; --card:#FFFFFF; --muted:#7A7F9A;
+  --pri:#6C5CE7; --ok:#1DD1A1; --bad:#FF6B6B; --sun:#FFD93D; --sh:0 6px 0 rgba(45,48,71,.15);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:"Varela Round","Rubik","Arial Hebrew",Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;overflow-x:hidden}
+#app{max-width:900px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:clamp(28px,6vw,46px);margin:8px 0 4px;text-align:center}
+h2{font-size:clamp(22px,4.5vw,34px);margin:8px 0;text-align:center}
+p.sub{text-align:center;font-size:clamp(17px,3.4vw,22px);color:var(--muted);margin:4px 0 14px}
+button{font-family:inherit;cursor:pointer;border:none;color:var(--ink)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:6px}
+.pill{background:var(--card);border-radius:999px;padding:8px 16px;font-size:20px;box-shadow:var(--sh);font-weight:bold}
+.iconbtn{background:var(--card);border-radius:16px;font-size:26px;padding:8px 14px;box-shadow:var(--sh)}
+.iconbtn:active,.big:active,.opt:active,.lvl:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(45,48,71,.15)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:10px}
+.lvl{background:var(--card);border-radius:24px;padding:18px;text-align:center;box-shadow:var(--sh);font-size:22px;font-weight:bold;
+  display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.lvl:hover{transform:scale(1.03)}
+.lvl .emo{font-size:46px}
+.lvl small{font-weight:normal;color:var(--muted);font-size:16px}
+.lvl .st{font-size:22px;letter-spacing:2px}
+.lvl.locked{opacity:.45}
+.namebox{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;font-size:20px}
+.namebox input{font-family:inherit;font-size:22px;padding:8px 14px;border-radius:14px;border:3px solid #ddd;width:180px;text-align:center}
+.stage{background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:14px;margin:10px auto;max-width:520px}
+.stage svg{width:100%;height:auto;display:block}
+.opts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.opt{background:var(--sun);border-radius:22px;font-size:clamp(28px,7vw,40px);font-weight:bold;min-width:86px;padding:12px 18px;box-shadow:var(--sh)}
+.opt.wide{font-size:clamp(20px,5vw,26px)}
+.big{background:var(--pri);color:#fff;border-radius:20px;font-size:22px;padding:14px 26px;box-shadow:var(--sh);font-weight:bold}
+.big.alt{background:var(--ok)}
+.big.gray{background:#B8BCD6}
+.msg{min-height:64px;text-align:center;font-size:clamp(20px,4.5vw,28px);font-weight:bold;margin:10px 0}
+.msg.ok{color:#0f9e78}.msg.bad{color:#e14b4b}
+.progress{height:14px;background:#ffffffaa;border-radius:99px;overflow:hidden;margin:6px auto 0;max-width:520px}
+.progress div{height:100%;background:linear-gradient(90deg,var(--ok),var(--pri));transition:width .4s}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:10px auto}
+.tile{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:8px;transition:transform .15s}
+.tile:hover{transform:scale(1.04)}
+.tile svg{width:100%;height:auto;display:block}
+.learncards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.learncard{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:10px;text-align:center;font-size:22px;font-weight:bold;position:relative}
+.learncard svg{width:100%;height:auto}
+.learncard .seen{position:absolute;top:6px;inset-inline-start:10px;font-size:26px}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.side{stroke-dasharray:600;stroke-dashoffset:600;animation:draw .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.vdot{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.confetti{position:fixed;top:-40px;font-size:30px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.cert{background:var(--card);border:10px solid var(--sun);border-radius:30px;padding:30px;text-align:center;max-width:620px;margin:20px auto;box-shadow:var(--sh)}
+.cert .medal{font-size:80px}
+.tip{background:#FFF3C4;border-radius:16px;padding:10px 14px;font-size:19px;text-align:center;max-width:520px;margin:8px auto}
+.dot{cursor:pointer}
+.shaperow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0 14px}
+.hs{background:none;padding:0;position:relative;animation:bob 2.4s ease-in-out infinite}
+.hs svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(45,48,71,.15))}
+.hs span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5vw,34px);font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(6deg)}}
+.lvlic{position:relative;width:110px;display:block}
+.lvlic svg{width:100%;height:auto;display:block}
+.lvlic b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px}
+.bgshapes{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bgshapes svg{position:absolute;opacity:.13;animation:drift 14s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-30px) rotate(40deg)}}
+@media (max-width:520px){.shaperow{grid-template-columns:repeat(3,1fr)}.levels{grid-template-columns:1fr 1fr}.lvlic{width:80px}.lvl{font-size:18px;padding:12px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+var NAMES={3:"משולש",4:"מרובע",5:"מחומש",6:"משושה",7:"משובע",8:"מתומן"};
+var ALL=[3,4,5,6,7,8];
+var FUN={3:"כמו משולש של פיצה 🍕",4:"כמו חלון או דלת 🚪",5:"כמו בית עם גג 🏠",6:"כמו תא בכוורת של דבורים 🐝",7:"כמו מטבע של 20 פני באנגליה 🪙",8:"כמו תמרור עצור 🛑"};
+var COUNT_WORDS=["","אחת","שתיים","שלוש","ארבע","חמש","שש","שבע","שמונה","תשע","עשר"];
+var COLORS=["#FF6B6B","#4ECDC4","#FFB020","#6C5CE7","#FF9F43","#1DD1A1","#54A0FF","#F368E0"];
+var LEVELS=[
+ {id:"learn",emo:"🔍",title:"נכיר את המצולעים",desc:"מה זה צלע? מה זה קודקוד?"},
+ {id:"count",emo:"🔢",title:"כמה צלעות?",desc:"סופרים צלעות של צורות"},
+ {id:"isPoly",emo:"🤔",title:"מצולע או לא?",desc:"סגור? ישר? בודקים!"},
+ {id:"find",emo:"🎯",title:"מצאי את הצורה",desc:"איפה מסתתר המשושה?"},
+ {id:"build",emo:"🧱",title:"בנאית הצורות",desc:"מחברים נקודות ובונים מצולע"}
+];
+var app=document.getElementById("app");
+var store={get:function(k,d){try{var v=localStorage.getItem("poly_"+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+ set:function(k,v){try{localStorage.setItem("poly_"+k,JSON.stringify(v));}catch(e){}}};
+var stars=store.get("stars",{});
+var kidName=store.get("name","");
+var soundOn=store.get("sound",true);
+var timers=[];
+function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t;}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function ri(a,b){return Math.floor(rnd(a,b+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function totalStars(){var s=0;for(var k in stars)s+=stars[k];return s;}
+function girl(){return kidName?kidName:"אלופה";}
+
+/* ---------- sound & speech ---------- */
+var actx=null;
+function beep(freqs,dur,type){
+  if(!soundOn)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+   freqs.forEach(function(f,i){var o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=f;
+    var t0=actx.currentTime+i*dur;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.25,t0+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+dur+.05);});
+  }catch(e){}
+}
+function sndOk(){beep([523,659,784],.12,"triangle");}
+function sndBad(){beep([300,220],.18,"sawtooth");}
+function sndTick(n){beep([400+n*70],.1,"sine");}
+function sndWin(){beep([523,659,784,1046,784,1046],.13,"triangle");}
+var heVoice=null;
+function loadVoices(){if(!window.speechSynthesis)return;var v=speechSynthesis.getVoices();for(var i=0;i<v.length;i++){if(/^he|^iw/i.test(v[i].lang)){heVoice=v[i];break;}}}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function speak(t,keep){
+  if(!soundOn||!window.speechSynthesis)return;
+  try{if(!keep)speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""));
+   u.lang="he-IL";if(heVoice)u.voice=heVoice;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u);}catch(e){}
+}
+function confetti(){
+  var em=["🎉","⭐","🔺","🟦","⬟","⬢","🛑","✨","🌟"];
+  for(var i=0;i<28;i++){var d=document.createElement("div");d.className="confetti";d.textContent=pick(em);
+   d.style.left=rnd(0,100)+"vw";d.style.animationDuration=rnd(1.8,3.4)+"s";d.style.animationDelay=rnd(0,.6)+"s";
+   document.body.appendChild(d);(function(x){setTimeout(function(){x.remove();},4500);})(d);}
+}
+
+/* ---------- geometry ---------- */
+function polyPts(n,cx,cy,r,irr){
+  var rot=rnd(0,Math.PI*2),pts=[];
+  for(var i=0;i<n;i++){var aj=n>=7?.1:.25,rj=n>=7?.88:.75;var a=rot+i*2*Math.PI/n+(irr?rnd(-aj,aj):0);var rr=r*(irr?rnd(rj,1):1);
+   pts.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)]);}
+  return pts;
+}
+function uprightPts(n,cx,cy,r){var pts=[];var rot=-Math.PI/2+(n%2===0?Math.PI/n:0);
+  for(var i=0;i<n;i++){var a=rot+i*2*Math.PI/n;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}return pts;}
+function ptsStr(p){return p.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ");}
+function centroid(p){var x=0,y=0;p.forEach(function(q){x+=q[0];y+=q[1];});return [x/p.length,y/p.length];}
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function newSvg(w,h){return el("svg",{viewBox:"0 0 "+w+" "+h,role:"img"});}
+function drawPoly(svg,pts,color){return el("polygon",{points:ptsStr(pts),fill:color,"fill-opacity":".85",stroke:"#2D3047","stroke-width":"5","stroke-linejoin":"round"},svg);}
+
+/* animate sides one by one with numbers */
+function countSides(svg,pts,done,withVertices){
+  var c=centroid(pts),n=pts.length;
+  for(var i=0;i<n;i++){(function(i){
+    later(function(){
+      var a=pts[i],b=pts[(i+1)%n];
+      el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#FF2E63","stroke-width":"11","stroke-linecap":"round","class":"side"},svg);
+      var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=mx-c[0],dy=my-c[1],L=Math.sqrt(dx*dx+dy*dy)||1;
+      var lx=mx+dx/L*26,ly=my+dy/L*26;
+      el("circle",{cx:lx,cy:ly,r:17,fill:"#2D3047"},svg);
+      var t=el("text",{x:lx,y:ly+7,"text-anchor":"middle","font-size":"21","font-weight":"bold",fill:"#fff"},svg);t.textContent=String(i+1);
+      sndTick(i);speak(COUNT_WORDS[i+1]);
+    },i*800);
+  })(i);}
+  if(withVertices){
+    later(function(){speak("ועכשיו הקודקודים – הפינות!");},n*800+200);
+    for(var j=0;j<n;j++){(function(j){later(function(){
+      el("circle",{cx:pts[j][0],cy:pts[j][1],r:11,fill:"#FFD93D",stroke:"#2D3047","stroke-width":"3","class":"vdot"},svg);sndTick(j+2);
+    },n*800+1600+j*450);})(j);}
+    later(done,n*800+1600+n*450+300);
+  }else later(done,n*800+250);
+}
+
+/* ---------- screens ---------- */
+function topbar(title,onBack){
+  return '<div class="topbar"><button class="iconbtn" id="back" aria-label="חזרה">🏠</button>'+
+   '<div class="pill">'+(title||"")+'</div>'+
+   '<div class="row" style="margin:0"><button class="iconbtn" id="snd" aria-label="צליל">'+(soundOn?"🔊":"🔇")+'</button>'+
+   '<div class="pill">⭐ '+totalStars()+'</div></div></div>';
+}
+function wireTop(){
+  var b=document.getElementById("back");if(b)b.addEventListener("click",home);
+  var s=document.getElementById("snd");if(s)s.addEventListener("click",function(){soundOn=!soundOn;store.set("sound",soundOn);s.textContent=soundOn?"🔊":"🔇";if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();});
+}
+
+function shapeSvg(n,color,size){var svg=newSvg(200,200);drawPoly(svg,uprightPts(n,100,104,84),color);return svg.outerHTML;}
+function home(){
+  clearTimers();if(window.speechSynthesis)speechSynthesis.cancel();
+  var allDone=LEVELS.every(function(l){return stars[l.id];});
+  var h='<div class="topbar"><div></div><h1 style="margin:0">מסע המצולעים</h1><div class="row" style="margin:0"><button class="iconbtn" id="snd">'+(soundOn?"🔊":"🔇")+'</button><div class="pill">⭐ '+totalStars()+'</div></div></div>';
+  h+='<div class="shaperow">';
+  ALL.forEach(function(n,i){h+='<button class="hs" data-n="'+n+'" style="animation-delay:'+(i*.25)+'s">'+shapeSvg(n,COLORS[i])+'<span>'+n+'</span></button>';});
+  h+='</div>';
+  h+='<div class="namebox"><input id="nm" maxlength="14" value="'+(kidName.replace(/"/g,""))+'" placeholder="✏️ השם שלי"><button class="big alt" id="hi">👋</button></div>';
+  var icons=[3,4,5,6,8],ie=["🔍","🔢","🤔","🎯","🧱"];
+  h+='<div class="levels">';
+  LEVELS.forEach(function(l,i){var s=stars[l.id]||0;
+    h+='<button class="lvl" data-l="'+i+'"><span class="lvlic">'+shapeSvg(icons[i],COLORS[(i+2)%COLORS.length])+'<b>'+ie[i]+'</b></span>'+l.title+'<span class="st">'+("⭐".repeat(s)+"☆".repeat(3-s))+'</span></button>';});
+  h+='</div>';
+  if(allDone)h+='<div class="row"><button class="big" id="cert">🏅</button></div>';
+  app.innerHTML=h;
+  wireTop();
+  document.querySelectorAll(".hs").forEach(function(b){b.addEventListener("click",function(){
+    var n=+b.getAttribute("data-n");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");sndTick(n);
+    speak(NAMES[n]+". "+COUNT_WORDS[n]+" צלעות");});});
+  document.querySelectorAll(".lvl").forEach(function(b){b.addEventListener("click",function(){
+    var i=+b.getAttribute("data-l");[learn,countGame,isPolyGame,findGame,buildGame][i]();});});
+  document.getElementById("hi").addEventListener("click",function(){
+    kidName=document.getElementById("nm").value.trim();store.set("name",kidName);
+    speak("שלום "+girl()+"! בואי נצא למסע המצולעים");sndOk();});
+  var c=document.getElementById("cert");if(c)c.addEventListener("click",certificate);
+  if(!store.get("greeted",false)){store.set("greeted",true);}
+}
+
+function finishLevel(id,mistakes,next){
+  var s=mistakes<=1?3:(mistakes<=3?2:1);stars[id]=Math.max(stars[id]||0,s);store.set("stars",stars);
+  confetti();sndWin();
+  var praise=["כל הכבוד","מדהים","את אלופה","וואו, איזו חכמה"];
+  var p=pick(praise)+", "+girl()+"!";
+  speak(p+" קיבלת "+(s===1?"כוכב אחד":s===2?"שני כוכבים":"שלושה כוכבים"));
+  app.innerHTML=topbar("סיימת שלב!")+'<div class="cert pop"><div class="medal">🏆</div><h2>'+p+'</h2><div style="font-size:54px">'+"⭐".repeat(s)+"☆".repeat(3-s)+'</div>'+
+   '<div class="row"><button class="big gray" id="again">🔁 שוב</button>'+(next?'<button class="big alt" id="nx">לשלב הבא ⬅️</button>':'<button class="big" id="cert">🏅 לתעודה</button>')+'</div></div>';
+  wireTop();
+  var a=document.getElementById("again");
+  a.addEventListener("click",[learn,countGame,isPolyGame,findGame,buildGame][LEVELS.map(function(l){return l.id;}).indexOf(id)]);
+  var nx=document.getElementById("nx");if(nx)nx.addEventListener("click",next);
+  var c=document.getElementById("cert");if(c)c.addEventListener("click",certificate);
+}
+
+/* ---- Level 1: learn ---- */
+function learn(){
+  clearTimers();
+  var seen={};
+  function list(){
+    clearTimers();
+    var h=topbar("נכיר את המצולעים")+'<h2>מצולע = צורה סגורה עם צלעות ישרות</h2>'+
+     '<div class="tip">👆 לחצי על כל צורה כדי לגלות כמה צלעות וכמה קודקודים יש לה</div><div class="learncards">';
+    ALL.forEach(function(n,i){
+      var svg=newSvg(200,170);drawPoly(svg,uprightPts(n,100,88,70),COLORS[i]);
+      h+='<button class="learncard" data-n="'+n+'">'+(seen[n]?'<span class="seen">✅</span>':'')+svg.outerHTML+NAMES[n]+'</button>';});
+    h+='</div>';
+    var allSeen=ALL.every(function(n){return seen[n];});
+    if(allSeen)h+='<div class="row"><button class="big alt" id="done">סיימתי! ⬅️</button></div>';
+    app.innerHTML=h;wireTop();
+    document.querySelectorAll(".learncard").forEach(function(b){b.addEventListener("click",function(){show(+b.getAttribute("data-n"));});});
+    var d=document.getElementById("done");if(d)d.addEventListener("click",function(){finishLevel("learn",0,countGame);});
+    if(!Object.keys(seen).length)speak("מצולע הוא צורה סגורה, שכל הצלעות שלה ישרות. לחצי על צורה כדי להכיר אותה");
+  }
+  function show(n){
+    clearTimers();
+    app.innerHTML=topbar(NAMES[n])+'<h2>'+NAMES[n]+'</h2><div class="stage" id="st"></div><div class="msg" id="m">צלע = קו ישר. בואי נספור!</div>'+
+      '<div class="row"><button class="big" id="go">🔢 נספור צלעות</button><button class="big gray" id="bk">חזרה לצורות</button></div>';
+    wireTop();
+    var svg=newSvg(400,320);var pts=uprightPts(n,200,160,115);drawPoly(svg,pts,COLORS[n-3]);
+    document.getElementById("st").appendChild(svg);
+    speak("זה "+NAMES[n]+". בואי נספור את הצלעות");
+    document.getElementById("bk").addEventListener("click",list);
+    var go=document.getElementById("go");
+    go.addEventListener("click",function(){
+      go.disabled=true;go.style.opacity=.5;
+      var svg2=newSvg(400,320);drawPoly(svg2,pts,COLORS[n-3]);var st=document.getElementById("st");st.innerHTML="";st.appendChild(svg2);
+      countSides(svg2,pts,function(){
+        var t="ל"+NAMES[n]+" יש "+COUNT_WORDS[n]+" צלעות ו"+COUNT_WORDS[n]+" קודקודים!";
+        var m=document.getElementById("m");m.innerHTML="ל"+NAMES[n]+" יש "+n+" צלעות ו-"+n+" קודקודים! 🎉<br><span style=\"font-size:.8em;color:var(--muted)\">"+FUN[n]+"</span>";m.className="msg ok pop";
+        speak(t);sndOk();seen[n]=true;go.disabled=false;go.style.opacity=1;
+      },true);
+    });
+  }
+  list();
+}
+
+/* ---- Level 2: count sides ---- */
+function countGame(){
+  clearTimers();
+  var ROUNDS=8,round=0,mistakes=0,locked=false;
+  var seq=shuffle([3,4,5,6,7,8,7,8]);
+  function next(){
+    clearTimers();
+    if(round>=ROUNDS){finishLevel("count",mistakes,isPolyGame);return;}
+    var n=seq[round];locked=false;
+    var pts=polyPts(n,200,160,120,true),color=pick(COLORS);
+    var h=topbar("כמה צלעות?")+'<div class="progress"><div style="width:'+(round/ROUNDS*100)+'%"></div></div>'+
+      '<h2>כמה צלעות יש לצורה? 🤔</h2><div class="stage" id="st"></div><div class="opts">';
+    ALL.forEach(function(k){h+='<button class="opt" data-k="'+k+'">'+k+'</button>';});
+    h+='</div><div class="msg" id="m"></div>';
+    app.innerHTML=h;wireTop();
+    var svg=newSvg(400,320);drawPoly(svg,pts,color);document.getElementById("st").appendChild(svg);
+    if(round===0)speak("כמה צלעות יש לצורה? אפשר לספור עם האצבע");else speak("כמה צלעות?");
+    var tries=0;
+    document.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){
+      if(locked)return;var k=+b.getAttribute("data-k"),m=document.getElementById("m");
+      if(k===n){locked=true;b.style.background="var(--ok)";b.className+=" pop";sndOk();
+        m.className="msg ok";m.textContent="נכון! "+n+" צלעות – זה "+NAMES[n]+"! 🎉";
+        countSides(svg,pts,function(){speak("נכון! זה "+NAMES[n]);later(function(){round++;next();},1500);});
+      }else{tries++;mistakes++;sndBad();b.className="opt shake";b.style.background="#ffd0d0";
+        m.className="msg bad";
+        if(tries>=2){locked=true;m.textContent="בואי נספור יחד 👇";speak("בואי נספור יחד");
+          countSides(svg,pts,function(){m.className="msg ok";m.textContent="יש "+n+" צלעות – זה "+NAMES[n];speak("יש "+COUNT_WORDS[n]+" צלעות. זה "+NAMES[n]);later(function(){round++;next();},2200);});}
+        else{m.textContent="כמעט! נסי לספור שוב לאט 🐢";speak("כמעט! נסי לספור שוב לאט");}
+      }});});
+  }
+  next();
+}
+
+/* ---- Level 3: polygon or not ---- */
+function makeItem(){
+  var kinds=["poly","poly","poly","circle","ellipse","open","curve","heart","rect"];
+  var k=pick(kinds),svg=newSvg(400,320),col=pick(COLORS),info={};
+  var base={stroke:"#2D3047","stroke-width":"5",fill:col,"fill-opacity":".85","stroke-linejoin":"round","stroke-linecap":"round"};
+  function A(o){var r={};for(var a in base)r[a]=base[a];for(var b in o)r[b]=o[b];return r;}
+  if(k==="poly"){var n=ri(3,8);drawPoly(svg,polyPts(n,200,160,115,true),col);info={yes:true,why:"זה "+NAMES[n]+" – צורה סגורה עם צלעות ישרות"};}
+  else if(k==="rect"){el("rect",A({x:90,y:90,width:220,height:140,rx:2}),svg);info={yes:true,why:"זה מרובע (מלבן) – 4 צלעות ישרות וסגור"};}
+  else if(k==="circle"){el("circle",A({cx:200,cy:160,r:110}),svg);info={yes:false,why:"לעיגול אין צלעות ישרות ואין פינות"};}
+  else if(k==="ellipse"){el("ellipse",A({cx:200,cy:160,rx:150,ry:90}),svg);info={yes:false,why:"לאליפסה יש קו עקום – אין צלעות ישרות"};}
+  else if(k==="open"){var m=ri(3,5),p=polyPts(m,200,160,115,false);
+    el("polyline",{points:ptsStr(p),fill:"none",stroke:col,"stroke-width":"9","stroke-linejoin":"round","stroke-linecap":"round"},svg);
+    info={yes:false,why:"הצורה פתוחה – יש בה פתח! מצולע חייב להיות סגור"};}
+  else if(k==="curve"){el("path",A({d:"M 90 240 L 310 240 L 310 150 Q 200 20 90 150 Z"}),svg);info={yes:false,why:"יש לה צלע עקומה – במצולע כל הצלעות ישרות"};}
+  else{el("path",A({d:"M200 280 C 60 190 60 80 140 70 C 175 66 195 90 200 110 C 205 90 225 66 260 70 C 340 80 340 190 200 280 Z"}),svg);info={yes:false,why:"ללב יש קווים עקומים – הוא לא מצולע"};}
+  info.svg=svg;info.kind=k;return info;
+}
+function isPolyGame(){
+  clearTimers();
+  var ROUNDS=8,round=0,mistakes=0,last="";
+  function next(){
+    clearTimers();
+    if(round>=ROUNDS){finishLevel("isPoly",mistakes,findGame);return;}
+    var it;do{it=makeItem();}while(it.kind===last&&it.kind!=="poly");last=it.kind;
+    var h=topbar("מצולע או לא?")+'<div class="progress"><div style="width:'+(round/ROUNDS*100)+'%"></div></div>'+
+      '<h2>האם זה מצולע?</h2>'+(round===0?'<div class="tip">מצולע: ✔️ סגור  ✔️ כל הקווים ישרים</div>':'')+
+      '<div class="stage" id="st"></div><div class="opts"><button class="opt wide" data-a="1" style="background:#B8F2E0">✅ כן, מצולע</button><button class="opt wide" data-a="0" style="background:#FFD0D0">❌ לא מצולע</button></div><div class="msg" id="m"></div>';
+    app.innerHTML=h;wireTop();document.getElementById("st").appendChild(it.svg);
+    speak(round===0?"האם זה מצולע? זכרי: מצולע הוא צורה סגורה עם קווים ישרים":"האם זה מצולע?");
+    var done=false;
+    document.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){
+      if(done)return;var ans=b.getAttribute("data-a")==="1",m=document.getElementById("m");
+      if(ans===it.yes){done=true;sndOk();b.className+=" pop";m.className="msg ok";m.textContent="נכון! "+it.why;speak("נכון! "+it.why);
+        later(function(){round++;next();},2600);}
+      else{mistakes++;done=true;sndBad();b.className+=" shake";m.className="msg bad";m.textContent="אופס! "+it.why;speak("אופס! "+it.why);
+        later(function(){round++;next();},3400);}
+    });});
+  }
+  next();
+}
+
+/* ---- Level 4: find the shape ---- */
+function findGame(){
+  clearTimers();
+  var ROUNDS=8,round=0,mistakes=0,targets=shuffle([3,4,5,6,7,8,7,8]);
+  function next(){
+    clearTimers();
+    if(round>=ROUNDS){finishLevel("find",mistakes,buildGame);return;}
+    var t=targets[round],ns=shuffle([t].concat(shuffle(ALL.filter(function(x){return x!==t;})).slice(0,3)));
+    var h=topbar("מצאי את הצורה")+'<div class="progress"><div style="width:'+(round/ROUNDS*100)+'%"></div></div>'+
+      '<h2>לחצי על ה<span style="color:var(--pri)">'+NAMES[t]+'</span>! 🎯</h2><p class="sub">('+NAMES[t]+' = '+t+' צלעות)</p><div class="grid4">';
+    ns.forEach(function(n,i){var svg=newSvg(200,170);drawPoly(svg,polyPts(n,100,85,68,true),COLORS[(i+round)%COLORS.length]);
+      h+='<button class="tile" data-n="'+n+'">'+svg.outerHTML+'</button>';});
+    h+='</div><div class="msg" id="m"></div>';
+    app.innerHTML=h;wireTop();speak("לחצי על ה"+NAMES[t]);
+    var done=false;
+    document.querySelectorAll(".tile").forEach(function(b){b.addEventListener("click",function(){
+      if(done)return;var n=+b.getAttribute("data-n"),m=document.getElementById("m");
+      if(n===t){done=true;sndOk();b.className+=" pop";b.style.outline="6px solid var(--ok)";m.className="msg ok";m.textContent="מצאת! ל"+NAMES[t]+" יש "+t+" צלעות 🎉";
+        speak("מצאת! ל"+NAMES[t]+" יש "+COUNT_WORDS[t]+" צלעות");later(function(){round++;next();},2000);}
+      else{mistakes++;sndBad();b.className+=" shake";b.style.opacity=.45;m.className="msg bad";m.textContent="זה "+NAMES[n]+" – יש לו "+n+" צלעות. נסי שוב!";
+        speak("זה "+NAMES[n]+", יש לו "+COUNT_WORDS[n]+" צלעות. נסי שוב");}
+    });});
+  }
+  next();
+}
+
+/* ---- Level 5: build on dot grid ---- */
+function buildGame(){
+  clearTimers();
+  var targets=[3,4,5,6,7,8],ti=0,mistakes=0;
+  var G=5,S=70,O=35,W=O*2+S*(G-1);
+  function effective(path){
+    var p=path.slice(),changed=true;
+    while(changed&&p.length>=3){changed=false;
+      for(var i=0;i<p.length;i++){var a=p[(i-1+p.length)%p.length],b=p[i],c=p[(i+1)%p.length];
+        var cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+        if(cr===0){p.splice(i,1);changed=true;break;}}}
+    return p.length;
+  }
+  function round(){
+    clearTimers();
+    if(ti>=targets.length){finishLevel("build",mistakes,null);return;}
+    var t=targets[ti],path=[],closed=false;
+    app.innerHTML=topbar("בנאית הצורות")+'<div class="progress"><div style="width:'+(ti/targets.length*100)+'%"></div></div>'+
+      '<h2>בני <span style="color:var(--pri)">'+NAMES[t]+'</span> – עם '+t+' צלעות! 🧱</h2>'+
+      '<div class="tip">לחצי על נקודות כדי לחבר קווים. כדי לסגור את הצורה – לחצי שוב על הנקודה הראשונה ⭐</div>'+
+      '<div class="stage" id="st"></div><div class="row"><button class="big gray" id="undo">↩️ צעד אחורה</button><button class="big gray" id="clr">🧽 מחיקה</button></div><div class="msg" id="m"></div>';
+    wireTop();speak("בני "+NAMES[t]+" עם "+COUNT_WORDS[t]+" צלעות. לחצי על נקודות, ובסוף לחצי שוב על הנקודה הראשונה כדי לסגור");
+    var svg=newSvg(W,W);document.getElementById("st").appendChild(svg);
+    var layer=el("g",{},svg),dots=el("g",{},svg);
+    for(var r=0;r<G;r++)for(var c=0;c<G;c++){(function(x,y){
+      var g=el("g",{"class":"dot"},dots);el("circle",{cx:x,cy:y,r:24,fill:"transparent"},g);
+      var d=el("circle",{cx:x,cy:y,r:9,fill:"#B8BCD6"},g);
+      g.addEventListener("click",function(){tap([x,y]);});
+    })(O+c*S,O+r*S);}
+    var color=pick(COLORS);
+    function redraw(){
+      layer.innerHTML="";
+      if(closed&&path.length>=3)drawPoly(layer,path,color);
+      else if(path.length>1)el("polyline",{points:ptsStr(path),fill:"none",stroke:"#2D3047","stroke-width":"6","stroke-linecap":"round","stroke-linejoin":"round"},layer);
+      path.forEach(function(p,i){el("circle",{cx:p[0],cy:p[1],r:i===0?14:11,fill:i===0?"#FFD93D":"#6C5CE7",stroke:"#2D3047","stroke-width":"3","class":i===0&&!closed&&path.length>=3?"vdot":""},layer);});
+    }
+    function tap(p){
+      if(closed)return;var m=document.getElementById("m");
+      if(path.length>=3&&p[0]===path[0][0]&&p[1]===path[0][1]){closed=true;redraw();check();return;}
+      for(var i=0;i<path.length;i++)if(path[i][0]===p[0]&&path[i][1]===p[1]){m.className="msg bad";m.textContent="כבר השתמשת בנקודה הזאת 🙂";return;}
+      path.push(p);sndTick(path.length);m.textContent=path.length>=3?"כדי לסגור – לחצי על הנקודה הצהובה ⭐":"";m.className="msg";redraw();
+    }
+    function check(){
+      var k=effective(path),m=document.getElementById("m");
+      if(k===t){sndOk();m.className="msg ok pop";m.textContent="יש! בנית "+NAMES[t]+" עם "+t+" צלעות! 🎉";
+        speak("יש! בנית "+NAMES[t]+" עם "+COUNT_WORDS[t]+" צלעות");confetti();
+        var vp=[];path.forEach(function(p){vp.push(p);});
+        later(function(){ti++;round();},2600);}
+      else{mistakes++;sndBad();m.className="msg bad";
+        var nm=NAMES[k]?NAMES[k]:"מצולע";
+        m.textContent=k<3?"זו לא צורה – נסי שוב":"בנית "+nm+" עם "+k+" צלעות. אנחנו צריכות "+t+" – נסי שוב!";
+        speak(k<3?"נסי שוב":"בנית "+nm+" עם "+(COUNT_WORDS[k]||k)+" צלעות. אנחנו צריכות "+COUNT_WORDS[t]+". נסי שוב");
+        later(function(){path=[];closed=false;redraw();},2600);}
+    }
+    document.getElementById("undo").addEventListener("click",function(){if(closed)return;path.pop();redraw();});
+    document.getElementById("clr").addEventListener("click",function(){path=[];closed=false;redraw();document.getElementById("m").textContent="";});
+  }
+  round();
+}
+
+/* ---- Certificate ---- */
+function certificate(){
+  clearTimers();confetti();sndWin();
+  speak("מזל טוב "+girl()+"! את מומחית המצולעים!");
+  var d=new Date();var ds=d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+  app.innerHTML=topbar("תעודה")+'<div class="cert pop"><div class="medal">🏅</div><h1>תעודת מומחית מצולעים</h1>'+
+   '<h2 style="color:var(--pri)">'+(kidName?kidName.replace(/</g,""):"אלופה")+'</h2>'+
+   '<p style="font-size:21px">יודעת ש<b>מצולע</b> הוא צורה <b>סגורה</b> עם <b>צלעות ישרות</b>,<br>ומכירה את המשולש 🔺 המרובע 🟦 המחומש ⬟ המשושה ⬢ המשובע והמתומן 🛑</p>'+
+   '<div style="font-size:40px">⭐ '+totalStars()+' / 15</div><p class="sub">'+ds+'</p>'+
+   '<div class="row"><button class="big" id="hm">🏠 לתפריט</button></div></div>';
+  wireTop();document.getElementById("hm").addEventListener("click",home);
+}
+
+(function(){var bg=document.createElement("div");bg.className="bgshapes";
+ for(var i=0;i<14;i++){var n=ALL[i%6];var sv=newSvg(200,200);drawPoly(sv,uprightPts(n,100,100,90),COLORS[i%COLORS.length]);
+  var w=rnd(50,120);sv.style.width=w+"px";sv.style.left=rnd(0,95)+"vw";sv.style.top=rnd(0,95)+"vh";sv.style.animationDelay=(-rnd(0,14))+"s";bg.appendChild(sv);}
+ document.body.insertBefore(bg,document.body.firstChild);})();
+home();
+})();
+</script>
+</body>
+</html>
